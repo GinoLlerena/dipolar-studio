@@ -164,6 +164,7 @@ restricted-fit scan tier.
 | 2026-11-27T00:31Z | `71e4c91bb920697bd2d1d4b08f1d564199b66243` (commit `e54d39c`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-27T00:40Z | `4aa967c0e967b6615ef57058448a5e729c4de8e3` (commit `01e6173`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-27T22:52Z | `34c5459a7c35b1bae63079c8c02c2344be47e1ab` (commit `7d29f8b`) | passed, not skipped; fit tier: pre-result | Claude |
+| 2026-11-28T01:24Z | `e0b67e35bb4486b5f6f96dd37af582b80d22b0c5` (commit `0951e24`) | passed, not skipped; fit tier: pre-result | Claude |
 
 Each receipt is first recorded in its commit's message: a tree cannot contain its own hash. Its
 row is appended here in the next commit.
@@ -999,6 +1000,13 @@ row is appended here in the next commit.
   - **From now on.** Each comparison is logged as a `submission` row in §10, and committed,
     before it runs. Only the owner or a participant runs one; no agent fits experimental data.
   - **The ledger** gets the owed `7d29f8b` receipt row.
+
+- **2026-11-28, PR #33 merged**, on the owner's decision.
+  - **Owner's decision** (recorded 2026-11-28T19:59Z, given shortly before): "Merge now". The freeze is in
+    effect on `main`.
+  - **The ledger** gets the owed `0951e24` receipt row, the last receipt of the merged branch.
+  - **Next:** the owner logs each comparison as a `submission` row in §10, and commits it,
+    before running it locally.
 
 ## 7. Exit matrix
 
