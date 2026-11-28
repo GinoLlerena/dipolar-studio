@@ -165,6 +165,7 @@ restricted-fit scan tier.
 | 2026-11-27T00:40Z | `4aa967c0e967b6615ef57058448a5e729c4de8e3` (commit `01e6173`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-27T22:52Z | `34c5459a7c35b1bae63079c8c02c2344be47e1ab` (commit `7d29f8b`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-28T01:24Z | `e0b67e35bb4486b5f6f96dd37af582b80d22b0c5` (commit `0951e24`) | passed, not skipped; fit tier: pre-result | Claude |
+| 2026-11-28T19:59Z | `733c0cebb5d9b69e497effd95eaffaae7d529085` (commit `581fbb8`) | passed, not skipped; fit tier: pre-result | Claude |
 
 Each receipt is first recorded in its commit's message: a tree cannot contain its own hash. Its
 row is appended here in the next commit.
@@ -1007,6 +1008,25 @@ row is appended here in the next commit.
   - **The ledger** gets the owed `0951e24` receipt row, the last receipt of the merged branch.
   - **Next:** the owner logs each comparison as a `submission` row in §10, and commits it,
     before running it locally.
+
+- **2026-11-28, status of the §4 owner actions.** §4 is not edited; this entry gives where each
+  action stands, at `main` `99c169d`.
+  - **Done.**
+    - The no-fit attestation: signed 2026-11-22T14:11Z (the entry above).
+    - The `freeze approved` row: §10, 2026-11-27T22:35Z (PR #33).
+  - **Open, the comparisons (V1.5d).**
+    - Log each submission in §10, and commit it, before running it. None is logged yet.
+    - The annex entry and review receipt of each disagreeing cell, passed with `--reviews`.
+    - The method-evidence record of each dataset, if the library requests succeed.
+    - Keep every file under `datasets-local/verification/`.
+    - The P-1 rights check, before any cell identity is published.
+  - **Open, other actions.**
+    - Sign the receipts of the staged-index scans: none is signed yet.
+    - Sign the benzene and ortho-dichlorobenzene spot-checks. The benzene one gates V1.5e.
+    - Publish the `v0.1.0b1` draft (before the 8CB testers start) and the `v0.2.0b1` draft
+      (the release of the outside benzene exercise). Both are drafts.
+    - Recruit one benzene participant and two 8CB testers.
+  - **The ledger** gets the owed `581fbb8` receipt row.
 
 ## 7. Exit matrix
 
