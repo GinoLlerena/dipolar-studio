@@ -224,11 +224,17 @@ def _ledger(*submissions: dict[str, str]) -> str:
     return text.replace(LAST_LOG_ROW, "\n".join([LAST_LOG_ROW, FREEZE_ROW, *(_log_row(s) for s in submissions)]))
 
 
-def test_the_real_ledger_has_no_logged_fit_yet() -> None:
+def test_the_real_ledgers_first_fit_record_follows_its_log() -> None:
+    """Before any submission the ledger logs no fit; the real ledger logs one exactly when its
+    first-fit log (§10) holds a submission."""
     rs = _r83()
     text = LEDGER.read_text(encoding="utf-8")
     assert FIRST_FIT_ROW in text.splitlines()
-    assert rs.first_fit_logged(text) is False
+    assert rs.first_fit_logged(_base()) is False
+    import first_fit_log
+
+    submitted = bool(first_fit_log.submissions(first_fit_log.parse(text)))
+    assert rs.first_fit_logged(text) is submitted
     assert rs.first_fit_logged(_ledger(_submission())) is True
     # The §3 row is no longer how a fit is logged, but a filled one still counts as logged.
     assert rs.first_fit_logged(text.replace(FIRST_FIT_ROW, LOGGED_ROW)) is True

@@ -166,6 +166,7 @@ restricted-fit scan tier.
 | 2026-11-27T22:52Z | `34c5459a7c35b1bae63079c8c02c2344be47e1ab` (commit `7d29f8b`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-28T01:24Z | `e0b67e35bb4486b5f6f96dd37af582b80d22b0c5` (commit `0951e24`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-28T19:59Z | `733c0cebb5d9b69e497effd95eaffaae7d529085` (commit `581fbb8`) | passed, not skipped; fit tier: pre-result | Claude |
+| 2026-11-28T22:59Z | `dc608b2d542c45ae79719ecf162ba45f86b43ffd` (commit `e77d59c`) | passed, not skipped; fit tier: pre-result | Claude |
 
 Each receipt is first recorded in its commit's message: a tree cannot contain its own hash. Its
 row is appended here in the next commit.
@@ -1028,6 +1029,22 @@ row is appended here in the next commit.
     - Recruit one benzene participant and two 8CB testers.
   - **The ledger** gets the owed `581fbb8` receipt row.
 
+- **2026-11-29, the benzene submission** (§10), on the owner's decision.
+  - **Owner's decision** (recorded 2026-11-29T19:57Z, given shortly before): "Benzene, owner, v0.2.0b1",
+    then "proceed for me". Claude stages the §10 row at that time: dataset
+    `benzene-taggar2006`, runner `owner`, release `v0.2.0b1`, protocol revision `263f268…`.
+  - **The owner runs it** locally once this commit is on `main`. No agent runs it.
+  - **Two tests of the real ledger's own state** said no submission exists. They now follow
+    the log, and no gate changed.
+    - `test_the_real_log_parses_and_holds_after_the_freeze`: after the transcribed rows, only
+      the freeze, then submissions and the first access. The runner's `freeze_ok` accepts the
+      chronology, and `authorize` accepts each real submission exactly as logged.
+    - `test_the_real_ledgers_first_fit_record_follows_its_log`: the ledger cut back before the
+      freeze logs no fit, and the real one logs a fit exactly when §10 holds a submission.
+    - **Checked:** the first fails if the real submission names an agent, another protocol
+      revision, or a time before the freeze.
+  - **The ledger** gets the owed `e77d59c` receipt row.
+
 ## 7. Exit matrix
 
 One row per exit criterion of the plan's audit table, each with its evidence: a test, or a named
@@ -1156,6 +1173,7 @@ after a submission). The cells an event does not use hold `—`.
 | 2026-11-21T15:33Z | decision changed | — | — | — | — |
 | 2026-11-22T14:11Z | no-fit attestation | — | — | — | — |
 | 2026-11-27T22:35Z | freeze approved | — | — | — | — |
+| 2026-11-29T19:57Z | submission | benzene-taggar2006 | owner | v0.2.0b1 | 263f26857da15df184c7e662325e39036c307a02bc0042c610d6b8d4dab700b9 |
 
 The first four rows transcribe §1, §3 and the §6 entries of those times: the decisions, P-1 and
 P-2, decision 11's change from A to B, and the owner's signed attestation.
