@@ -170,6 +170,7 @@ restricted-fit scan tier.
 | 2026-11-29T20:04Z | `cc10ec01e9d615c4cbe5532b2433ccd80c024757` (commit `dfd4370`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 0, odcb-chandrakumar1993 0) | Claude |
 | 2026-11-30T15:25Z | `3351b30064e9fb78d312a8fc84311d3951a34cf7` (commit `8af7df4`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 1, odcb-chandrakumar1993 0) | Claude |
 | 2026-11-30T15:48Z | `cab5e417436c1153f77ca64a8086d6c8e23d2a01` (commit `8e5f678`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 1, odcb-chandrakumar1993 0) | Claude |
+| 2026-11-30T18:49Z | `7985ab1d81571c62d02c795a87f723847fee687f` (commit `41f39aa`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 1, odcb-chandrakumar1993 0) | Claude |
 
 Each receipt is first recorded in its commit's message: a tree cannot contain its own hash. Its
 row is appended here in the next commit.
@@ -1098,6 +1099,35 @@ row is appended here in the next commit.
     page can send the move.
   - **No ledger rule, check, fit or dataset is touched.**
   - **The ledger** gets the owed `8e5f678` receipt row.
+
+- **2026-11-30, the owner's benzene rerun with the signed spot-check** (the same
+  2026-11-29T19:57Z submission).
+  - **Run by the owner**, on the owner's machine, from `main` at `3d3de2b`, through the owner's
+    local helper script, with the signed receipt (the script printed "using the spot-check
+    receipt"). No agent ran it. The owner pasted the shared output to Claude at
+    2026-11-30T19:58Z or shortly before. The first run's output is kept under `retained/`.
+  - **Shared output** (value-free): status `complete`, verification `experimentally supported`,
+    annotation none, `spot_check_signed` true. Note: development data, no independent holdout.
+    - Independent support (declared geometry): `experimentally supported`, roster 15, compared
+      15, agreeing 15, disagreeing 0, pending 0; not fragile.
+    - Reproduction (the authors' analysis): `pending`, roster 15, compared 0, pending 15; not
+      fragile. It stays pending until the owner's local method-evidence record documents the
+      authors' inputs (`evidence.method`, round 83 A4); no record exists yet.
+  - **The benzene page** (`benzene.md`) now shows these labels and counts, and
+    `tests/test_v15_gates.py` expects `experimentally supported` for it. The page shows no value.
+  - **A release check follows its tag.** `test_the_release_notes_print_each_pages_verification_field`
+    compared the v0.2.0b1 notes with the pages in `main`, so benzene's new field failed it. The
+    notes link the pages at their tag ("as on the pages at this release") and say `pending`, as
+    the tagged page does, and they are not edited. The test now reads each tagged release's
+    fields from `FIELDS_AT_TAG`. `test_the_recorded_fields_at_a_tag_are_the_tagged_pages` checks
+    those fields against `git show` wherever the tag is fetched; it skips in CI, which fetches
+    no tags. A release not tagged yet is still checked against the current pages. Checked:
+    recording benzene as `experimentally supported` at the tag fails both tests.
+  - **The scan** now finds 2 benzene fit-output files (the rerun and the retained first run),
+    no problem. Later receipts may not report fewer.
+  - **Next (owner):** approve the shared output for the page (the page is published only on
+    the owner's approval and merge).
+  - **The ledger** gets the owed `41f39aa` receipt row.
 
 ## 7. Exit matrix
 

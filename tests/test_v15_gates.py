@@ -89,7 +89,7 @@ def _without(d: dict[str, Any], key: str) -> dict[str, Any]:
 
 # --------------------------------------------------------------- the five pages (plan, A2)
 PAGES = {
-    "benzene.md": ("pending", "benzene-taggar2006"),
+    "benzene.md": ("experimentally supported", "benzene-taggar2006"),
     "ortho-dichlorobenzene.md": ("pending", "odcb-chandrakumar1993"),
     "biphenyl-synthetic.md": ("synthetic-only", None),
     "biphenyl-8cb.md": ("pending", None),
@@ -134,8 +134,9 @@ def _v03_label_for(compared: int, agreeing: int, disagreeing: int, pending: int)
 
 @pytest.mark.parametrize(("page", "expected"), sorted(PAGES.items()))
 def test_every_page_carries_exactly_one_verification_field(page: str, expected: tuple[str, str | None]) -> None:
-    """Before any experimental comparison: both V0 datasets are pending (P-2: no signed
-    spot-check yet), 8CB is pending (AP-DPD), and the synthetic pages are synthetic-only."""
+    """Benzene is experimentally supported (the owner's 2026-11-30 rerun with the signed
+    spot-check), ortho-dichlorobenzene is pending (P-2: no signed spot-check yet), 8CB is pending
+    (AP-DPD), and the synthetic pages are synthetic-only."""
     v = _verification()
     value, dataset = expected
     text = (ROOT / "docs" / "phase2" / "verification" / page).read_text(encoding="utf-8")

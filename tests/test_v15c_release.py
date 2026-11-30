@@ -164,20 +164,64 @@ def test_the_release_notes_state_what_the_plan_requires() -> None:
     assert re.search(r"sole author of Dipolar Studio", text)
 
 
-def test_the_release_notes_print_each_pages_verification_field() -> None:
-    """Each report page's current field, as the page prints it (decision 4): the notes may not
-    claim more than the pages."""
-    status = _section(_text(NOTES), "Verification status")
+#: Each page's field as a tagged release has it. The notes link the pages at their tag ("as on
+#: the pages at this release"), so they print these fields, and a page may move on in ``main``
+#: after the tag: benzene became ``experimentally supported`` on 2026-11-30, after v0.2.0b1.
+#: A release not tagged yet has no entry and is checked against the current pages.
+FIELD_LINE = re.compile(r"^\*\*Verification:\*\* `([^`]+)`$", flags=re.M)
+FIELDS_AT_TAG = {
+    "v0.2.0b1": {
+        "benzene.md": "pending",
+        "biphenyl-8cb.md": "pending",
+        "biphenyl-synthetic.md": "synthetic-only",
+        "dichlorobenzene-synthetic.md": "synthetic-only",
+        "ortho-dichlorobenzene.md": "pending",
+    },
+}
+
+
+def _report_pages() -> list[Path]:
     pages = sorted((ROOT / "docs" / "phase2" / "verification").glob("*.md"))
-    pages = [p for p in pages if p.name != "gates.md"]
+    return [p for p in pages if p.name != "gates.md"]
+
+
+def test_the_release_notes_print_each_pages_verification_field() -> None:
+    """Each report page's field at the release, as the page prints it (decision 4): the notes may
+    not claim more than the pages they link."""
+    status = _section(_text(NOTES), "Verification status")
+    pages = _report_pages()
     assert len(pages) == 5
     for page in pages:
-        field = re.search(r"^\*\*Verification:\*\* `([^`]+)`$", _text(page), flags=re.M)
+        field = FIELD_LINE.search(_text(page))
         assert field is not None, page.name
+        expected = FIELDS_AT_TAG[TAG][page.name] if TAG in FIELDS_AT_TAG else field.group(1)
         url = f"{REPO}/blob/{TAG}/docs/phase2/verification/{page.name}"
         rows = [line for line in status.splitlines() if url in line]
         assert len(rows) == 1, page.name
-        assert f"`{field.group(1)}`" in rows[0], page.name
+        assert f"`{expected}`" in rows[0], page.name
+
+
+def test_the_recorded_fields_at_a_tag_are_the_tagged_pages() -> None:
+    """``FIELDS_AT_TAG`` is what each tag holds, wherever the tag is fetched (a CI checkout has no
+    tags, so there it is skipped; a local checkout with the tags checks it)."""
+    checked = 0
+    for tag, fields in FIELDS_AT_TAG.items():
+        assert sorted(fields) == [p.name for p in _report_pages()], tag
+        for name, value in fields.items():
+            shown = subprocess.run(
+                ["git", "show", f"refs/tags/{tag}:docs/phase2/verification/{name}"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if shown.returncode != 0:
+                continue
+            field = FIELD_LINE.search(shown.stdout)
+            assert field is not None and field.group(1) == value, (tag, name)
+            checked += 1
+    if not checked:
+        pytest.skip("no tag in FIELDS_AT_TAG is fetched in this checkout")
 
 
 def test_the_release_notes_links_are_absolute_and_pinned_to_the_tag() -> None:
