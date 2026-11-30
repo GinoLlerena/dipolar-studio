@@ -167,6 +167,7 @@ restricted-fit scan tier.
 | 2026-11-28T01:24Z | `e0b67e35bb4486b5f6f96dd37af582b80d22b0c5` (commit `0951e24`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-28T19:59Z | `733c0cebb5d9b69e497effd95eaffaae7d529085` (commit `581fbb8`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-28T22:59Z | `dc608b2d542c45ae79719ecf162ba45f86b43ffd` (commit `e77d59c`) | passed, not skipped; fit tier: pre-result | Claude |
+| 2026-11-29T20:04Z | `cc10ec01e9d615c4cbe5532b2433ccd80c024757` (commit `dfd4370`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 0, odcb-chandrakumar1993 0) | Claude |
 
 Each receipt is first recorded in its commit's message: a tree cannot contain its own hash. Its
 row is appended here in the next commit.
@@ -1044,6 +1045,21 @@ row is appended here in the next commit.
     - **Checked:** the first fails if the real submission names an agent, another protocol
       revision, or a time before the freeze.
   - **The ledger** gets the owed `e77d59c` receipt row.
+
+- **2026-11-30, the owner's first benzene run** (the 2026-11-29T19:57Z submission).
+  - **Run by the owner**, on the owner's machine, from `main` at `0ab004a`, with
+    `verification.py` (through the owner's local helper script, kept outside the repository).
+    No agent ran it. The owner pasted the shared output to Claude at 2026-11-30T15:25Z or shortly before.
+  - **Shared output** (value-free): status `complete`, verification `pending`. Both tracks have
+    15 roster cells, 0 compared and 15 pending, and are not fragile. Note: development data, no
+    independent holdout. `spot_check_signed`: false.
+  - **Why pending.** The benzene spot-check is not signed, so the targets count as absent
+    (decision 3, A) and no cell is compared.
+  - **The scan** now finds the run's fit record: results tier, benzene 1 file, ODCB 0, no
+    problem. Later receipts may not report fewer files.
+  - **Next (owner):** sign the benzene spot-check and record its line here. Then rerun under
+    the same submission, which keeps this run's output under `retained/`.
+  - **The ledger** gets the owed `dfd4370` receipt row.
 
 ## 7. Exit matrix
 
