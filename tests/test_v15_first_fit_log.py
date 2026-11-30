@@ -28,7 +28,7 @@ import importlib
 import json
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -91,23 +91,39 @@ FREEZE = _row("2026-11-24T09:00Z", "freeze approved")
 
 
 # =========================================================================== the log
-def test_the_real_log_parses_and_has_no_submission() -> None:
+def test_the_real_log_parses_and_holds_after_the_freeze() -> None:
+    """The real log: the four transcribed rows, then at most the owner's freeze, then only
+    submissions and the first access. The runner accepts its chronology, and authorizes each
+    real submission exactly as logged, by the owner or a participant, on the frozen revision."""
     log = _log()
-    entries = log.parse(LEDGER.read_text(encoding="utf-8"))
+    text = LEDGER.read_text(encoding="utf-8")
+    entries = log.parse(text)
     assert [e.event for e in entries[:4]] == [
         "decisions approved",
         "amendments approved",
         "decision changed",
         "no-fit attestation",
     ]
-    # After the transcribed rows, at most the owner's freeze, and one the runner accepts.
-    assert [e.event for e in entries[4:]] in ([], ["freeze approved"])
-    if entries[4:]:
-        v = importlib.import_module("verification")
-        assert v.freeze_ok(v.chronology(entries)) is True
     assert entries[0].at == datetime(2026, 11, 21, 14, 59, tzinfo=UTC)
-    assert log.submissions(entries) == []
-    assert all(e.dataset is None and e.protocol_sha256 is None for e in entries)
+    assert all(e.dataset is None and e.protocol_sha256 is None for e in entries[:4])
+    later = [e.event for e in entries[4:]]
+    if not later:
+        assert log.submissions(entries) == []
+        return
+    assert later[0] == "freeze approved" and later.count("freeze approved") == 1
+    assert set(later[1:]) <= {"submission", "first access"}
+    v = importlib.import_module("verification")
+    assert v.freeze_ok(v.chronology(entries)) is True
+    for e in log.submissions(entries):
+        assert e.runner in ("owner", "participant") and e.protocol_sha256 == PROTOCOL
+        record = {
+            "dataset": e.dataset,
+            "runner": e.runner,
+            "at": e.at,
+            "release_or_commit": e.release_or_commit,
+            "protocol_sha256": e.protocol_sha256,
+        }
+        assert v.authorize(record, text, now=e.at + timedelta(minutes=1)) == []
 
 
 def test_a_submission_row_is_read_with_its_fields() -> None:
