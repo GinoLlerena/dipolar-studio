@@ -1,7 +1,7 @@
 // The change-feed client helpers. Run with `pnpm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { backoffMs, LineBuffer, MAX_LINE, parseFeedLine, RESOURCES, RevisionMark, refreshFor } from "../src/feed.ts";
+import { backoffMs, historyMoves, LineBuffer, MAX_LINE, parseFeedLine, RESOURCES, RevisionMark, refreshFor } from "../src/feed.ts";
 
 test("lines split across chunks are joined; blank lines are skipped", () => {
   const buffer = new LineBuffer();
@@ -52,4 +52,16 @@ test("a response older than a seen revision is refused (round 39)", () => {
   assert.ok(mark.accept(2, 1));
   assert.ok(mark.accept(3), "newer is always accepted");
   assert.equal(mark.science, 3);
+});
+
+test("undo and redo are offered only when the history is of the revision the page shows", () => {
+  const history = { science_revision: 3, undo: ["open"], redo: ["model.set"] };
+  assert.deepEqual(historyMoves(3, history), { undo: "open", redo: "model.set" });
+  // After an undo the history (rev 3) can arrive before the view (still rev 2): no move yet,
+  // since it would be sent at rev 2 and refused.
+  assert.deepEqual(historyMoves(2, history), { undo: undefined, redo: undefined });
+  assert.deepEqual(historyMoves(4, history), { undo: undefined, redo: undefined });
+  assert.deepEqual(historyMoves(undefined, history), { undo: undefined, redo: undefined });
+  assert.deepEqual(historyMoves(3, null), { undo: undefined, redo: undefined });
+  assert.deepEqual(historyMoves(3, { science_revision: 3, undo: [], redo: [] }), { undo: undefined, redo: undefined });
 });

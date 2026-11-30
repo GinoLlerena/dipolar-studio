@@ -169,6 +169,7 @@ restricted-fit scan tier.
 | 2026-11-28T22:59Z | `dc608b2d542c45ae79719ecf162ba45f86b43ffd` (commit `e77d59c`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-29T20:04Z | `cc10ec01e9d615c4cbe5532b2433ccd80c024757` (commit `dfd4370`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 0, odcb-chandrakumar1993 0) | Claude |
 | 2026-11-30T15:25Z | `3351b30064e9fb78d312a8fc84311d3951a34cf7` (commit `8af7df4`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 1, odcb-chandrakumar1993 0) | Claude |
+| 2026-11-30T15:48Z | `cab5e417436c1153f77ca64a8086d6c8e23d2a01` (commit `8e5f678`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 1, odcb-chandrakumar1993 0) | Claude |
 
 Each receipt is first recorded in its commit's message: a tree cannot contain its own hash. Its
 row is appended here in the next commit.
@@ -1080,6 +1081,23 @@ row is appended here in the next commit.
     back the real first-fit log. The only such row before this commit counted zero files and
     set no floor, so every fixture's floor is what it was. No check changed.
   - **The ledger** gets the owed `8af7df4` receipt row.
+
+- **2026-11-30, PR #37 merged and a flaky browser test fixed.**
+  - **PR #37 merged** on the owner's word ("Merge PR #37"), as merge commit `3d3de2b`, with all
+    six checks green on `8e5f678`.
+  - **The flake.** `web/e2e/coverage.spec.ts:15` (undo/redo) failed on Chromium on PRs #29, #31
+    and #37: after Undo, Redo never reached the server (model `rigid`, not `jump4`). A rerun
+    passed each time.
+  - **The cause was in the page, not the test.** After an undo the page reads the history and
+    the view again in parallel. When the history arrived first, Redo was enabled while the page
+    still showed the old science revision. Redo was sent at that revision and the server refused
+    it (`REVISION_CONFLICT`).
+  - **The fix.** The title bar offers Undo or Redo only when the history it lists is of the
+    revision the page shows (`historyMoves` in `web/src/feed.ts`, with a unit test in
+    `web/tests/feed.test.ts`). The browser test is unchanged: its Redo click now waits until the
+    page can send the move.
+  - **No ledger rule, check, fit or dataset is touched.**
+  - **The ledger** gets the owed `8e5f678` receipt row.
 
 ## 7. Exit matrix
 
