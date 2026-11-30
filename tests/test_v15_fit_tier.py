@@ -211,10 +211,13 @@ def _log_row(s: dict[str, str]) -> str:
 
 def _base() -> str:
     """The real ledger with its first-fit log cut back to the transcribed rows (see
-    ``test_v15_first_fit_log.base_ledger``): a fixture adds its own freeze and submissions."""
+    ``test_v15_first_fit_log.base_ledger``), and without its results receipt rows (§6): a
+    fixture adds its own freeze, submissions and outputs, and only its own receipts set the
+    results floor, not the owner's real runs."""
     from test_v15_first_fit_log import base_ledger
 
-    return base_ledger(LEDGER.read_text(encoding="utf-8"))
+    lines = base_ledger(LEDGER.read_text(encoding="utf-8")).split("\n")
+    return "\n".join(ln for ln in lines if not (ln.startswith("| ") and "fit tier: results (files:" in ln))
 
 
 def _ledger(*submissions: dict[str, str]) -> str:

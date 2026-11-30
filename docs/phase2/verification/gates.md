@@ -167,6 +167,8 @@ restricted-fit scan tier.
 | 2026-11-28T01:24Z | `e0b67e35bb4486b5f6f96dd37af582b80d22b0c5` (commit `0951e24`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-28T19:59Z | `733c0cebb5d9b69e497effd95eaffaae7d529085` (commit `581fbb8`) | passed, not skipped; fit tier: pre-result | Claude |
 | 2026-11-28T22:59Z | `dc608b2d542c45ae79719ecf162ba45f86b43ffd` (commit `e77d59c`) | passed, not skipped; fit tier: pre-result | Claude |
+| 2026-11-29T20:04Z | `cc10ec01e9d615c4cbe5532b2433ccd80c024757` (commit `dfd4370`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 0, odcb-chandrakumar1993 0) | Claude |
+| 2026-11-30T15:25Z | `3351b30064e9fb78d312a8fc84311d3951a34cf7` (commit `8af7df4`) | passed, not skipped; fit tier: results (files: benzene-taggar2006 1, odcb-chandrakumar1993 0) | Claude |
 
 Each receipt is first recorded in its commit's message: a tree cannot contain its own hash. Its
 row is appended here in the next commit.
@@ -1045,6 +1047,40 @@ row is appended here in the next commit.
       revision, or a time before the freeze.
   - **The ledger** gets the owed `e77d59c` receipt row.
 
+- **2026-11-30, the owner's first benzene run** (the 2026-11-29T19:57Z submission).
+  - **Run by the owner**, on the owner's machine, from `main` at `0ab004a`, with
+    `verification.py` (through the owner's local helper script, kept outside the repository).
+    No agent ran it. The owner pasted the shared output to Claude at 2026-11-30T15:25Z or shortly before.
+  - **Shared output** (value-free): status `complete`, verification `pending`. Both tracks have
+    15 roster cells, 0 compared and 15 pending, and are not fragile. Note: development data, no
+    independent holdout. `spot_check_signed`: false.
+  - **Why pending.** The benzene spot-check is not signed, so the targets count as absent
+    (decision 3, A) and no cell is compared.
+  - **The scan** now finds the run's fit record: results tier, benzene 1 file, ODCB 0, no
+    problem. Later receipts may not report fewer files.
+  - **Next (owner):** sign the benzene spot-check and record its line here. Then rerun under
+    the same submission, which keeps this run's output under `retained/`.
+  - **The ledger** gets the owed `dfd4370` receipt row.
+
+- **2026-11-30, the benzene spot-check signed** by the owner.
+  - **Owner's statement** (recorded 2026-11-30T15:39Z, given shortly before): "Spot-check receipt
+    signed", then "receipt written". The receipt is
+    `datasets-local/benzene-taggar2006-targets/spot-check-receipt.json`. Its fields are the
+    dataset, the artifact P-2 names (`targets`) and that artifact's frozen SHA-256.
+  - **Checked without opening the file's content in the record.** The runner's own
+    `prereg.spot_check_signed` accepts it (printed only `True`). The §9 line records it for
+    the page gate.
+  - **This completes** the benzene half of the §4 spot-check action. The ortho-dichlorobenzene
+    spot-check is still to sign.
+  - **Next (owner):** rerun the benzene comparison under the same submission, with the receipt.
+  - **A fixture leak, fixed.** The `8af7df4` row is the first real §6 receipt with a results
+    count (benzene 1). Eleven fit-tier tests copy the real ledger into a checkout with no
+    outputs, so that row raised their results floor and they failed. Their fixtures (`_base` in
+    `tests/test_v15_fit_tier.py`) now drop the real results receipt rows, as they already cut
+    back the real first-fit log. The only such row before this commit counted zero files and
+    set no floor, so every fixture's floor is what it was. No check changed.
+  - **The ledger** gets the owed `8af7df4` receipt row.
+
 ## 7. Exit matrix
 
 One row per exit criterion of the plan's audit table, each with its evidence: a test, or a named
@@ -1151,6 +1187,8 @@ geometry 1e-4 Å off. It runs in CI on Linux and Windows and on the owner's macO
   Round 82 was the final review round (NOT READY). Its findings were fixed with gates frozen
   first, without a further review, and the owner decided to merge PR #27 once CI was green
   (all six checks passed at `1382313`; merge `76b4848`).
+- **Spot-check receipt signed:** `benzene-taggar2006`, artifact `targets`, SHA-256
+  `af653a83753142d130451ccff37d83b889df3d9892866f7890963d4c871efcfb`, recorded 2026-11-30T15:39Z (signed by the owner shortly before).
 
 ## 10. First-fit log
 
