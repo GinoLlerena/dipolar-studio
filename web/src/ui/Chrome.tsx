@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from "react";
 import { callOperation } from "../api";
+import { historyMoves } from "../feed";
 import { fixed } from "../format";
 import { waiting } from "../inbox";
 import { strings } from "../strings";
@@ -23,8 +24,7 @@ export function TitleBar({
 }) {
   const { view, history, busy } = state;
   const pending = waiting(state.proposals, Date.now());
-  const nextUndo = history?.undo[0];
-  const nextRedo = history?.redo[0];
+  const { undo: nextUndo, redo: nextRedo } = historyMoves(view?.science_revision, history);
   const move = (name: "history.undo" | "history.redo") => {
     if (!view) return;
     const args = { expected_science_revision: view.science_revision };

@@ -98,3 +98,16 @@ export class RevisionMark {
     return true;
   }
 }
+
+/** The undo and redo the title bar may offer. A move is sent at the science revision the page
+ * shows, so it is offered only when the history it lists is of that same revision: after an
+ * undo the history and the view are read again in parallel, and a history read first would
+ * offer Redo at the old revision, which the server refuses (REVISION_CONFLICT; the Chromium
+ * flake of e2e/coverage.spec.ts on PRs #29, #31 and #37). */
+export function historyMoves<E>(
+  shownRevision: number | undefined,
+  history: { science_revision: number; undo: readonly E[]; redo: readonly E[] } | null,
+): { undo: E | undefined; redo: E | undefined } {
+  if (!history || shownRevision !== history.science_revision) return { undo: undefined, redo: undefined };
+  return { undo: history.undo[0], redo: history.redo[0] };
+}
